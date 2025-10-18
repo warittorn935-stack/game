@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมทายธงประเทศ</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            color: white;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -1;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: #ecf0f1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .music-controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .music-btn {
+            background: linear-gradient(145deg, #e67e22, #d35400);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            min-width: 120px;
+        }
+
+        .music-btn:hover {
+            background: linear-gradient(145deg, #d35400, #ba4a00);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .music-btn.pause-btn {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+        }
+
+        .music-btn.pause-btn:hover {
+            background: linear-gradient(145deg, #7f8c8d, #6c7b7d);
+        }
+
+        .music-controls-game {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .back-btn-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(145deg, #c0392b, #a93226);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .music-btn-small {
+            background: linear-gradient(145deg, #e67e22, #d35400);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-btn-small:hover {
+            background: linear-gradient(145deg, #d35400, #ba4a00);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .music-btn-small.pause-btn {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+        }
+
+        .music-btn-small.pause-btn:hover {
+            background: linear-gradient(145deg, #7f8c8d, #6c7b7d);
+        }
+
+        .continent-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .continent-btn {
+            background: rgba(19, 32, 221, 0.1);
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .continent-btn:hover {
+            background: linear-gradient(145deg, #2980b9, #1f618d);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .game-area {
+            display: none;
+        }
+
+        .question-counter {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #bdc3c7;
+        }
+
+        .flag-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .flag-image {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 3px solid #ecf0f1;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            background: #95a5a6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .choice-btn {
+            background: linear-gradient(145deg, #27ae60, #229954);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(145deg, #229954, #1e8449);
+            transform: translateY(-2px);
+        }
+
+        .choice-btn.correct {
+            background: linear-gradient(145deg, #27ae60, #229954);
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .choice-btn.incorrect {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .choice-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #2ecc71;
+        }
+
+        .feedback.incorrect {
+            color: #e74c3c;
+        }
+
+        .score-area {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .final-score {
+            font-size: 3rem;
+            color: #f39c12;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .restart-btn {
+            background: linear-gradient(145deg, #9b59b6, #8e44ad);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: linear-gradient(145deg, #8e44ad, #7d3c98);
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .flag-image {
+                width: 250px;
+                height: 167px;
+            }
+            
+            .choices {
+                grid-template-columns: 1fr;
+            }
+            
+            .music-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .music-controls-game {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .back-btn-container {
+                top: 10px;
+                left: 10px;
+            }
+            
+            .back-btn {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- วิดีโอพื้นหลัง -->
+    <video id="bgVideo" autoplay muted loop playsinline>
+        <source src="bg.mp4" type="video/mp4">
+    </video>
+    
+    <div class="container">
+        <audio id="bgMusic" loop>
+            <source src="ms.mp3" type="audio/mpeg">
+            <source src="ms.ogg" type="audio/ogg">
+        </audio>
+        
+        <h1>🏁 เกมทายธงประเทศ</h1>
+        
+        <!-- ปุ่มควบคุมเพลง -->
+        <div class="music-controls">
+            <button id="playMusicBtn" class="music-btn play-btn" onclick="playMusic()">
+                🎵 เริ่มเพลง
+            </button>
+            <button id="pauseMusicBtn" class="music-btn pause-btn" onclick="pauseMusic()" style="display: none;">
+                🔇 หยุดเพลง
+            </button>
+        </div>
+        
+        <!-- หน้าเลือกทวีป -->
+        <div id="continent-selection" class="continent-selection">
+            <button class="continent-btn" onclick="startGame('asia')">
+                🗾  ทวีปเอเชีย<br><small>Asia</small>
+            </button>
+            <button class="continent-btn" onclick="startGame('africa')">
+                🏜️ ทวีปแอฟริกา<br><small>Africa</small>
+            </button>
+            <button class="continent-btn" onclick="startGame('europe')">
+              🌍   ทวีปยุโรป<br><small>Europe</small>
+            </button>
+            <button class="continent-btn" onclick="startGame('northamerica')">
+             🦅    ทวีปอเมริกาเหนือ<br><small>North America</small>
+            </button>
+        </div>
+
+        <!-- พื้นที่เกม -->
+        <div id="game-area" class="game-area">
+            <!-- ปุ่มย้อนกลับ -->
+            <div class="back-btn-container">
+                <button class="back-btn" onclick="goBackToSelection()">
+                    ← กลับ
+                </button>
+            </div>
+            
+            <!-- ปุ่มควบคุมเพลงในเกม -->
+            <div class="music-controls-game">
+                <button id="playMusicBtnGame" class="music-btn-small play-btn" onclick="playMusic()">
+                    🎵
+                </button>
+                <button id="pauseMusicBtnGame" class="music-btn-small pause-btn" onclick="pauseMusic()" style="display: none;">
+                    🔇
+                </button>
+            </div>
+            
+            <div class="question-counter" id="question-counter">คำถามที่ 1 จาก 10</div>
+            
+            <div class="flag-container">
+                <div class="flag-image" id="flag-image">กำลังโหลดธง...</div>
+            </div>
+            
+            <div class="choices" id="choices"></div>
+            
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <!-- พื้นที่แสดงคะแนน -->
+        <div id="score-area" class="score-area">
+            <h2>🎉 เกมจบแล้ว!</h2>
+            <div class="final-score" id="final-score">0/10</div>
+            <p id="score-message">ยอดเยี่ยม!</p>
+            <button class="restart-btn" onclick="restartGame()">🔄 กลับหน้าแรก</button>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลประเทศแต่ละทวีป
+        const continentData = {
+            asia: {
+                name: 'เอเชีย',
+                countries: [
+                   { name: 'ไทย', image: 'flag/th.png' },
+        { name: 'ญี่ปุ่น', image: 'flag/jp.png' },
+        { name: 'จีน', image: 'flag/cn.png' },
+        { name: 'เกาหลีใต้', image: 'flag/kr.png' },
+        { name: 'อินเดีย', image: 'flag/in.png' },
+        { name: 'อินโดนีเซีย', image: 'flag/id.png' },
+        { name: 'มาเลเซีย', image: 'flag/my.png' },
+        { name: 'เวียดนาม', image: 'flag/vn.png' },
+        { name: 'สิงคโปร์', image: 'flag/sg.png' },
+        { name: 'ฟิลิปปินส์', image: 'flag/ph.png' }
+    ]
+                
+            },
+            africa: {
+                name: 'แอฟริกา',
+                countries: [
+        { name: 'อียิปต์', image: 'flag/eg.png' },
+        { name: 'ไนจีเรีย', image: 'flag/ng.png' },
+        { name: 'เคนยา', image: 'flag/ke.png' },
+        { name: 'แอฟริกาใต้', image: 'flag/za.png' },
+        { name: 'โมร็อกโก', image: 'flag/ma.png' },
+        { name: 'กานา', image: 'flag/gh.png' },
+        { name: 'เอธิโอเปีย', image: 'flag/et.png' },
+        { name: 'แอลจีเรีย', image: 'flag/dz.png' },
+        { name: 'แทนซาเนีย', image: 'flag/tz.png' },
+        { name: 'ซูดาน', image: 'flag/sd.png' }
+                ]
+            },
+            europe: {
+                name: 'ยุโรป',
+                countries: [
+        { name: 'ฝรั่งเศส', image: 'flag/fr.png' },
+        { name: 'เยอรมนี', image: 'flag/de.png' },
+        { name: 'อิตาลี', image: 'flag/it.png' },
+        { name: 'สเปน', image: 'flag/es.png' },
+        { name: 'อังกฤษ', image: 'flag/gb.png' },
+        { name: 'สวีเดน', image: 'flag/se.png' },
+        { name: 'นอร์เวย์', image: 'flag/no.png' },
+        { name: 'รัสเซีย', image: 'flag/ru.png' },
+        { name: 'กรีซ', image: 'flag/gr.png' },
+        { name: 'เนเธอร์แลนด์', image: 'flag/nl.png' }
+                ]
+            },
+            northamerica: {
+                name: 'อเมริกาเหนือ',
+                countries: [
+        { name: 'สหรัฐอเมริกา', image: 'flag/usa.png' },
+        { name: 'แคนาดา', image: 'flag/ca.png' },
+        { name: 'เม็กซิโก', image: 'flag/mx.png' },
+        { name: 'คิวบา', image: 'flag/cu.png' },
+        { name: 'จาเมกา', image: 'flag/jm.png' },
+        { name: 'คอสตาริกา', image: 'flag/cr.png' },
+        { name: 'ปานามา', image: 'flag/pa.png' },
+        { name: 'กัวเตมาลา', image: 'flag/gt.png' },
+        { name: 'เฮติ', image: 'flag/ht.png' },
+        { name: 'ฮอนดูรัส', image: 'flag/hn.png' }
+                ]
+            }
+        };
+
+        let currentContinent = '';
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [];
+        let isAnswered = false;
+
+        // เพลงพื้นหลัง
+        const bgMusic = document.getElementById('bgMusic');
+        if (bgMusic) {
+            bgMusic.volume = 0.15;
+        }
+
+        function playMusic() {
+            if (bgMusic) {
+                bgMusic.play().then(() => {
+                    // แสดงปุ่มหยุด ซ่อนปุ่มเล่น
+                    document.getElementById('playMusicBtn').style.display = 'none';
+                    document.getElementById('pauseMusicBtn').style.display = 'inline-block';
+                    document.getElementById('playMusicBtnGame').style.display = 'none';
+                    document.getElementById('pauseMusicBtnGame').style.display = 'flex';
+                }).catch(e => {
+                    console.log('ไม่สามารถเล่นเพลงได้');
+                });
+            }
+        }
+
+        function pauseMusic() {
+            if (bgMusic) {
+                bgMusic.pause();
+                // แสดงปุ่มเล่น ซ่อนปุ่มหยุด
+                document.getElementById('playMusicBtn').style.display = 'inline-block';
+                document.getElementById('pauseMusicBtn').style.display = 'none';
+                document.getElementById('playMusicBtnGame').style.display = 'flex';
+                document.getElementById('pauseMusicBtnGame').style.display = 'none';
+            }
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function generateQuestions(continent) {
+            const countries = continentData[continent].countries;
+            const shuffledCountries = shuffleArray(countries);
+            const gameQuestions = [];
+
+            for (let i = 0; i < 10; i++) {
+                const correctAnswer = shuffledCountries[i];
+                const wrongAnswers = shuffleArray(countries.filter(c => c.name !== correctAnswer.name)).slice(0, 5);
+                const allChoices = shuffleArray([correctAnswer, ...wrongAnswers]);
+                
+                gameQuestions.push({
+                    country: correctAnswer,
+                    choices: allChoices,
+                    correctAnswer: correctAnswer.name
+                });
+            }
+            
+            return gameQuestions;
+        }
+
+        function startGame(continent) {
+            currentContinent = continent;
+            currentQuestion = 0;
+            score = 0;
+            questions = generateQuestions(continent);
+            
+            document.getElementById('continent-selection').style.display = 'none';
+            document.getElementById('game-area').style.display = 'block';
+            document.getElementById('score-area').style.display = 'none';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= 10) {
+                showScore();
+                return;
+            }
+
+            isAnswered = false;
+            const question = questions[currentQuestion];
+            
+            // อัพเดทตัวนับคำถาม
+            document.getElementById('question-counter').textContent = `คำถามที่ ${currentQuestion + 1} จาก 10`;
+            
+            // แสดงธง - บรรทัดนี้สร้าง <img src="flag/ชื่อธง.png">
+            const flagImage = document.getElementById('flag-image');
+            flagImage.innerHTML = `<img src="${question.country.image}" alt="ธงประเทศ" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px;" onerror="this.style.display='none'; this.parentElement.innerHTML='ไม่สามารถโหลดรูปธงได้<br>กรุณาเตรียมไฟล์ธงในโฟลเดอร์ flag/';">`;
+            
+            // แสดงตัวเลือก
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '';
+            
+            question.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.name;
+                button.onclick = () => selectAnswer(choice.name, question.correctAnswer);
+                choicesContainer.appendChild(button);
+            });
+            
+            // ล้างข้อความตอบกลับ
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        function selectAnswer(selectedAnswer, correctAnswer) {
+            if (isAnswered) return;
+            
+            isAnswered = true;
+            const buttons = document.querySelectorAll('.choice-btn');
+            const feedback = document.getElementById('feedback');
+            
+            // ปิดการใช้งานปุ่มทั้งหมด
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                feedback.textContent = '🎉 ถูกต้อง!';
+                feedback.className = 'feedback correct';
+                
+                // เน้นปุ่มที่ถูกต้อง
+                buttons.forEach(btn => {
+                    if (btn.textContent === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            } else {
+                feedback.textContent = `❌ ตอบผิด! คำตอบที่ถูกคือ ${correctAnswer}`;
+                feedback.className = 'feedback incorrect';
+                
+                // เน้นปุ่มที่เลือกผิดและปุ่มที่ถูกต้อง
+                buttons.forEach(btn => {
+                    if (btn.textContent === selectedAnswer) {
+                        btn.classList.add('incorrect');
+                    } else if (btn.textContent === correctAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+            
+            // รอ 2 วินาทีแล้วไปคำถามถัดไป
+            setTimeout(() => {
+                currentQuestion++;
+                showQuestion();
+            }, 2000);
+        }
+
+        function showScore() {
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('score-area').style.display = 'block';
+            
+            const finalScore = document.getElementById('final-score');
+            const scoreMessage = document.getElementById('score-message');
+            
+            finalScore.textContent = `${score}/10`;
+            
+            let message = '';
+            if (score === 10) {
+                message = ' ทรงนี้ไม่จำคำตอบก็เปิดกูเกิ้ล';
+            } else if (score >= 8) {
+                message = ' ดีกว่าตะกี้ บริสุทธิ์ใจ(มั้ง)';
+            } else if (score >= 6) {
+                message = '👍 มั่วเก่งอะ';
+            } else if (score >= 4) {
+                message = ' กากมาก';
+            } else {
+                message = ' เด็กป1ยังทำได้เยอะกว่านี้อะ';
+            }
+            
+            scoreMessage.textContent = message;
+        }
+
+        function goBackToSelection() {
+            document.getElementById('continent-selection').style.display = 'grid';
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('score-area').style.display = 'none';
+        }
+
+        function restartGame() {
+            document.getElementById('continent-selection').style.display = 'grid';
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('score-area').style.display = 'none';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'990800c12219f4cf',t:'MTc2MDc5MDE2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
